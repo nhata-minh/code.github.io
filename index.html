@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Góc C++ của tụi mình</title>
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#14263d;--acc:#1d5fd1;--line:#c5d3e3}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1a2a;--card:#182739;--ink:#e6eef8;--acc:#7fb0ff;--line:#304560}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:720px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+h1{font-family:ui-monospace,monospace;font-size:1.6rem}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
+#list{display:grid;gap:8px;margin:16px 0}
+#list button{text-align:left}
+#view{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+</style>
+</head>
+<body>
+<h1>Góc C++ của tụi mình</h1>
+<nav id="tabs"></nav>
+<div id="list"></div>
+<main id="view"><h2 id="title"></h2><p id="desc"></p><div id="talk"></div></main>
+
+<script>
+// 1) ĐIỀN 4 GIÁ TRỊ LẤY TỪ https://giscus.app
+const GISCUS = { repo: "", repoId: "", category: "", categoryId: "" };
+
+// Các mục của trang
+const DATA = {
+  "Khái niệm": [
+    { id: "wiki", ten: "Sổ khái niệm chung", nd: "Ai có tài khoản GitHub đều thêm và sửa được. Lịch sử sửa được lưu lại." }
+  ],
+  "Chat chung": [
+    { id: "chat", ten: "Ô chat tổng", nd: "Hỏi đáp, tán gẫu chuyện học. Tải lại trang để thấy tin mới." }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+function button(text, onClick) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.onclick = onClick;
+  return b;
+}
+function press(box, el) {
+  for (const b of box.children) b.setAttribute("aria-pressed", b === el);
+}
+function openItem(item, el) {
+  press($("list"), el);
+  $("title").textContent = item.ten;
+  $("desc").textContent = item.nd;
+  const talk = $("talk");
+  talk.innerHTML = "";
+  if (item.id === "wiki") {
+    if (!GISCUS.repo) {
+      talk.textContent = "Chủ trang cần điền repo trong file index.html.";
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = "https://github.com/" + GISCUS.repo + "/wiki";
+    a.textContent = "Mở sổ khái niệm để đọc, thêm hoặc sửa";
+    a.style.color = "var(--acc)";
+    talk.appendChild(a);
+    return;
+  }
+  if (!GISCUS.repoId) {
+    talk.textContent = "Chưa bật bình luận: chủ trang cần điền thông tin giscus trong file index.html.";
+    return;
+  }
+  const s = document.createElement("script");
+  s.src = "https://giscus.app/client.js";
+  s.async = true;
+  s.crossOrigin = "anonymous";
+  const attrs = {
+    repo: GISCUS.repo, "repo-id": GISCUS.repoId,
+    category: GISCUS.category, "category-id": GISCUS.categoryId,
+    mapping: "specific", term: item.id, strict: "1",
+    "input-position": "top", theme: "preferred_color_scheme", lang: "vi"
+  };
+  for (const k in attrs) s.setAttribute("data-" + k, attrs[k]);
+  talk.appendChild(s);
+}
+for (const name in DATA) {
+  const tab = button(name, () => {
+    press($("tabs"), tab);
+    $("list").innerHTML = "";
+    for (const item of DATA[name]) {
+      const b = button(item.ten, () => openItem(item, b));
+      $("list").appendChild(b);
+    }
+    openItem(DATA[name][0], $("list").firstChild);
+  });
+  $("tabs").appendChild(tab);
+}
+$("tabs").firstChild.click();
+</script>
+</body>
+</html>
